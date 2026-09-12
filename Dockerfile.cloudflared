@@ -1,0 +1,12 @@
+FROM alpine:latest
+
+RUN apk add --no-cache ca-certificates curl bash python3
+
+ARG CLOUDFLARED_VERSION=2026.9.0
+
+RUN curl -L \
+    "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/cloudflared-linux-amd64" \
+    -o /usr/local/bin/cloudflared \
+    && chmod +x /usr/local/bin/cloudflared
+
+ENTRYPOINT ["cloudflared"]

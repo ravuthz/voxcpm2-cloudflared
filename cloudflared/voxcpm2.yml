@@ -1,0 +1,8 @@
+tunnel: b43fcf4a-f45e-4727-a469-d1d067631b52
+credentials-file: /root/.cloudflared/b43fcf4a-f45e-4727-a469-d1d067631b52.json
+
+ingress:
+  - hostname: gradio-voxcpm2.appkh.online
+    service: http://voxcpm2:7860
+
+  - service: http_status:404

@@ -1,0 +1,63 @@
+services:
+  voxcpm2:
+    image: ravuthz/voxcpm2:latest
+
+    ports:
+      - "9000:8000"
+      - "7860:7860"
+
+    environment:
+      MODEL_ID: openbmb/VoxCPM2
+      HF_HOME: /root/.cache/huggingface
+
+    volumes:
+      - huggingface:/root/.cache/huggingface
+      - ./voices:/app/voices
+    
+    networks:
+      - voxnet
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities:
+                - gpu
+
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "-s", "http://localhost:8000/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+  
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    user: "root:root"
+    command: tunnel --no-autoupdate --config /root/.cloudflared/voxcpm2.yml run
+    restart: unless-stopped
+    volumes:
+      - ./cloudflared:/root/.cloudflared:ro
+    depends_on:
+      voxcpm2:
+        condition: service_healthy
+    networks:
+      - voxnet
+        
+  clf:
+    build:
+      context: .
+      dockerfile: Dockerfile.cloudflared
+    restart: "no"
+    volumes:
+      - ./cloudflared:/root/.cloudflared
+
+volumes:
+  huggingface:
+
+networks:
+  voxnet:
+    driver: bridge
